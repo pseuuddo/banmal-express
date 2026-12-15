@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Banmal Express" />
+  <title>Banmal Express</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #181b24;
+      --card-2: #202430;
+      --border: #2c3142;
+      --text: #f3f5fa;
+      --muted: #9aa2b8;
+      --accent: #7c6cff;
+      --accent-soft: rgba(124, 108, 255, 0.16);
+      --ok: #38c98f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: calc(16px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+    }
+    .app { max-width: 680px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    h1 { font-size: 1.3rem; margin: 0; }
+    .sub { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+    .btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .tab {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 8px 4px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    textarea, input[type="text"] {
+      width: 100%;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.96rem;
+      font-family: inherit;
+    }
+    textarea { min-height: 86px; resize: vertical; }
+    .options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 10px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    .options label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .kr { font-size: 1.35rem; font-weight: 700; margin-bottom: 6px; }
+    .rom { color: #b8b0ff; font-size: 0.95rem; margin-bottom: 8px; }
+    .back-fr {
+      background: var(--card-2);
+      border-left: 3px solid var(--ok);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .lesson-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .lesson-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .kr-sm { font-weight: 700; font-size: 1.02rem; }
+    .small { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>Banmal Express</h1>
+        <div class="sub">Hors-ligne · Coréen familier (반말) · 22 ans</div>
+      </div>
+      <div class="row">
+        <button class="btn" id="toggleLearnBtn" type="button">Apprendre</button>
+        <button class="btn" id="toggleMemBtn" type="button">Mémoire Serin</button>
+      </div>
+    </header>
+
+    <section class="card" id="memCard" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong>Mémoire contextuelle (Kim Serin)</strong>
+        <label style="font-size:0.84rem;display:flex;align-items:center;gap:6px;">
+          <input type="checkbox" id="memEnabled" checked /> Actif
+        </label>
+      </div>
+      <div class="small" style="margin-bottom:8px;">
+        Gardé en mémoire sans forcer de prénom sur les phrases neutres : Uijeongbu (même immeuble que son grand frère), famille à Séoul et Pocheon, projet d'ouvrir son propre café.
+      </div>
+      <input type="text" id="memNote" placeholder="Ajouter ou ajuster un détail contextuel..." />
+    </section>
+
+    <div id="translatorView">
+      <div class="tabs" id="toneTabs">
+        <button class="tab active" data-tone="decontracte" type="button">Décontracté</button>
+        <button class="tab" data-tone="doux" type="button">Doux</button>
+        <button class="tab" data-tone="chaleureux" type="button">Chaleureux</button>
+        <button class="tab" data-tone="taquin" type="button">Taquin</button>
+        <button class="tab" data-tone="drague" type="button">Drague</button>
+      </div>
+
+      <div class="card">
+        <textarea id="frInput" placeholder="Écris en français (ex. : salut ça va toi, tu dors pas encore ?, café demain ?)..."></textarea>
+        <div class="options">
+          <label><input type="checkbox" id="optName" /> Ajouter « 세린아 » si pertinent</label>
+          <label><input type="checkbox" id="optLaugh" /> Ajouter un rire léger (ㅋㅋ / ㅎㅎ)</label>
+        </div>
+        <div class="row" style="margin-top:12px;">
+          <button class="btn primary" id="translateBtn" type="button">Traduire</button>
+          <button class="btn" id="clearBtn" type="button">Effacer</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="kr" id="krOut">안녕, 잘 지내?</div>
+        <div class="rom" id="romOut">annyeong, jal jinae?</div>
+        <div class="back-fr" id="backFrOut"><strong>Sens exact en français :</strong> Salut, ça va ?</div>
+        <div class="row">
+          <button class="btn" id="copyKrBtn" type="button">Copier le coréen</button>
+          <button class="btn" id="copyRomBtn" type="button">Copier la phonétique</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="learnView" style="display:none;">
+      <div class="card">
+        <strong>Vocal de présentation — 내 이름은 김세린이야</strong>
+        <div class="small">김 (Gim/Kim) = nom de famille · 세린 (Serin) = prénom</div>
+        <div class="lesson-item" style="margin-top:10px;">
+          <div class="lesson-top"><span class="kr-sm">내 이름은 김세린이야</span><button class="btn" type="button" onclick="usePhrase('Je m\'appelle Kim Serin')">Insérer</button></div>
+          <div class="small">nae ireumeun gimseriniya — « Je m'appelle Kim Serin » (forme familière -이야).</div>
+        </div>
+        <div class="lesson-item">
+          <div class="lesson-top"><span class="kr-sm">일찍 자는 걸 안 좋아해</span><button class="btn" type="button" onclick="usePhrase('Je n\'aime pas me coucher tôt')">Insérer</button></div>
+          <div class="small">iljjik janeun geol an joahae — « Je n'aime pas me coucher tôt ».</div>
+        </div>
+        <div class="lesson-item">
+          <div class="lesson-top"><span class="kr-sm">카페 차리고 싶어</span><button class="btn" type="button" onclick="usePhrase('J\'ai envie d\'ouvrir un café')">Insérer</button></div>
+          <div class="small">kape charigo sipeo — « J'ai envie d'ouvrir un café ».</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      tone: 'decontracte',
+      memEnabled: true,
+      memNote: 'Uijeongbu (frère dans le même immeuble), famille à Séoul et Pocheon, futur café'
+    };
+
+    const phrases = [
+      {
+        keys: ['salut', 'ça va', 'ca va', 'comment ça va'],
+        tones: {
+          decontracte: { kr: '안녕, 잘 지내?', rom: 'annyeong, jal jinae?', fr: 'Salut, ça va ?' },
+          doux: { kr: '안녕, 잘 지내고 있어?', rom: 'annyeong, jal jinaego isseo?', fr: 'Salut, tu vas bien en ce moment ?' },
+          chaleureux: { kr: '안녕! 오늘 하루 어땠어?', rom: 'annyeong! oneul haru eottaesseo?', fr: 'Salut ! Comment s\'est passée ta journée ?' },
+          taquin: { kr: '어, 살아 있네? 잘 지내?', rom: 'eo, sara inne? jal jinae?', fr: 'Eh, tu es toujours là ? Ça va ?' },
+          drague: { kr: '안녕, 오늘따라 더 보고 싶네', rom: 'annyeong, oneulttara deo bogo simne', fr: 'Salut, aujourd\'hui j\'ai encore plus envie de te voir' }
+        }
+      },
+      {
+        keys: ['dors', 'dormir', 'coucher', 'tard', 'nuit'],
+        tones: {
+          decontracte: { kr: '아직 안 자? 늦게 자네', rom: 'ajik an ja? neutge jane', fr: 'Tu dors pas encore ? Tu te couches tard' },
+          doux: { kr: '아직 안 잤어? 피곤할 텐데', rom: 'ajik an jasseo? pigonhal tende', fr: 'Tu n\'as pas encore dormi ? Tu dois être fatiguée' },
+          chaleureux: { kr: '늦었으니까 이제 슬슬 자야지', rom: 'neujeosseunikka ije seulseul jayaji', fr: 'Il est tard, il faudrait doucement aller dormir' },
+          taquin: { kr: '또 밤새려고? 내일 못 일어나', rom: 'tto bamsaeryeogo? naeil mot ireona', fr: 'Tu vas encore faire nuit blanche ? Tu pourras pas te lever demain' },
+          drague: { kr: '자기 전에 네 생각 나서 연락했어', rom: 'jagi jeone ne saenggak naseo yeollakhaesseo', fr: 'Avant de dormir j\'ai pensé à toi, alors je t\'ai écrit' }
+        }
+      },
+      {
+        keys: ['café', 'cafe', 'ouvrir', 'travail', 'travailles'],
+        tones: {
+          decontracte: { kr: '오늘 카페 일 어땠어?', rom: 'oneul kape il eottaesseo?', fr: 'Comment s\'est passé le boulot au café aujourd\'hui ?' },
+          doux: { kr: '카페 일하느라 고생 많았어', rom: 'kape ilhaneura gosaeng manasseo', fr: 'Bon courage pour le travail au café' },
+          chaleureux: { kr: '언젠가 네 카페 꼭 가보고 싶어', rom: 'eonjenga ne kape kkok gabogo sipeo', fr: 'Un jour j\'ai vraiment envie d\'aller à ton café' },
+          taquin: { kr: '사장님 되면 커피 공짜야?', rom: 'sajangnim doemyeon keopi gongjjaya?', fr: 'Quand tu seras patronne, le café sera gratuit ?' },
+          drague: { kr: '네가 만든 커피 마시러 가고 싶어', rom: 'nega mandeun keopi masireo gago sipeo', fr: 'J\'ai envie de venir boire un café préparé par toi' }
+        }
+      },
+      {
+        keys: ['je m\'appelle', 'm\'appelle', 'kim serin', 'serin'],
+        tones: {
+          decontracte: { kr: '내 이름은 김세린이야', rom: 'nae ireumeun gimseriniya', fr: 'Je m\'appelle Kim Serin' },
+          doux: { kr: '나는 김세린이야, 반가워', rom: 'naneun gimseriniya, bangawo', fr: 'Moi c\'est Kim Serin, content de te parler' },
+          chaleureux: { kr: '난 김세린이야! 잘 부탁해', rom: 'nan gimseriniya! jal butakhae', fr: 'C\'est Kim Serin ! On s\'entend bien' },
+          taquin: { kr: '김세린이라고 해, 기억해 둬', rom: 'gimserinirago hae, gieokhae dwo', fr: 'C\'est Kim Serin, retiens bien ça' },
+          drague: { kr: '내 이름은 김세린이야, 너한테만 알려줄게', rom: 'nae ireumeun gimseriniya, neohanteman allyeojulge', fr: 'Je m\'appelle Kim Serin, je te le dis qu\'à toi' }
+        }
+      }
+    ];
+
+    function translateText() {
+      const raw = document.getElementById('frInput').value.trim();
+      const lower = raw.toLowerCase();
+      let chosen = phrases[0].tones[state.tone];
+
+      for (const item of phrases) {
+        if (item.keys.some(k => lower.includes(k))) {
+          chosen = item.tones[state.tone];
+          break;
+        }
+      }
+
+      let kr = chosen.kr;
+      let rom = chosen.rom;
+      let fr = chosen.fr;
+
+      const addName = document.getElementById('optName').checked;
+      const addLaugh = document.getElementById('optLaugh').checked;
+
+      if (addName && !kr.includes('세린')) {
+        kr = '세린아, ' + kr;
+        rom = 'serina, ' + rom;
+        fr = fr + ' (adressé à Serin)';
+      }
+      if (addLaugh) {
+        const laughKr = state.tone === 'doux' ? ' ㅎㅎ' : ' ㅋㅋ';
+        const laughRom = state.tone === 'doux' ? ' hh' : ' kk';
+        kr = kr + laughKr;
+        rom = rom + laughRom;
+      }
+
+      document.getElementById('krOut').textContent = kr;
+      document.getElementById('romOut').textContent = rom;
+      document.getElementById('backFrOut').innerHTML = '<strong>Sens exact en français :</strong> ' + fr;
+    }
+
+    function usePhrase(text) {
+      document.getElementById('learnView').style.display = 'none';
+      document.getElementById('translatorView').style.display = 'block';
+      document.getElementById('frInput').value = text;
+      translateText();
+    }
+
+    document.querySelectorAll('.tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.tone = btn.dataset.tone;
+        translateText();
+      });
+    });
+
+    document.getElementById('translateBtn').addEventListener('click', translateText);
+    document.getElementById('frInput').addEventListener('input', translateText);
+    document.getElementById('optName').addEventListener('change', translateText);
+    document.getElementById('optLaugh').addEventListener('change', translateText);
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      document.getElementById('frInput').value = '';
+      translateText();
+    });
+
+    document.getElementById('copyKrBtn').addEventListener('click', () => {
+      navigator.clipboard?.writeText(document.getElementById('krOut').textContent);
+    });
+
+    document.getElementById('copyRomBtn').addEventListener('click', () => {
+      navigator.clipboard?.writeText(document.getElementById('romOut').textContent);
+    });
+
+    document.getElementById('toggleMemBtn').addEventListener('click', () => {
+      const card = document.getElementById('memCard');
+      card.style.display = card.style.display === 'none' ? 'block' : 'none';
+    });
+
+    document.getElementById('toggleLearnBtn').addEventListener('click', () => {
+      const learn = document.getElementById('learnView');
+      const tr = document.getElementById('translatorView');
+      const openLearn = learn.style.display === 'none';
+      learn.style.display = openLearn ? 'block' : 'none';
+      tr.style.display = openLearn ? 'none' : 'block';
+    });
+
+    document.getElementById('memNote').value = state.memNote;
+    translateText();
+  </script>
+</body>
+</html>
